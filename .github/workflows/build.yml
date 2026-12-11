@@ -15,18 +15,19 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
+          java-version: '21'
       - name: Build Android App
         run: |
+          mkdir -p www
+          cp index.html www/
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "MyApp" "com.samoylovda.app" --web-dir=.
-          mkdir -p www && cp index.html www/
-          sed -i 's/"webDir": "."/"webDir": "www"/' capacitor.config.json
+          npx cap init "MyApp" "com.samoylovda.app" --web-dir=www
           npx cap add android
           npx cap sync
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
